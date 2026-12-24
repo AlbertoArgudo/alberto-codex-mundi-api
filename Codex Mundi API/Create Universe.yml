@@ -1,0 +1,23 @@
+info:
+  name: Create Universe
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/universes"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Marvel Universe",
+        "description": "Universo de prueba de Marvel"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

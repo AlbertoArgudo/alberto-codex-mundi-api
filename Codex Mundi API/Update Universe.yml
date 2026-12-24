@@ -1,0 +1,23 @@
+info:
+  name: Update Universe
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/universes/{{universeId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Marvel Cinematic Universe",
+        "description": "Universo cinematográfico de Marvel"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

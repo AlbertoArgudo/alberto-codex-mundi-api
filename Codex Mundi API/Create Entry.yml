@@ -1,0 +1,24 @@
+info:
+  name: Create Entry
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/universes/{{universeId}}/entries"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Iron Man",
+        "content": "Tony Stark construye su armadura en una cueva.",
+        "type": "CHARACTER"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

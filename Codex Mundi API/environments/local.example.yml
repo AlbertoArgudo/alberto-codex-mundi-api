@@ -1,0 +1,13 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+    description: Base de la API en local
+
+  - name: universeId
+    value: ""
+    description: UUID del universo creado
+
+  - name: entryId
+    value: ""
+    description: UUID de la entrada creada
