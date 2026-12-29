@@ -10,8 +10,8 @@ http:
     type: json
     data: |-
       {
-        "title": "Iron Man",
-        "content": "Tony Stark construye su armadura en una cueva.",
+        "title": "Pepper Potts",
+        "content": "Virginia Pepper Potts es la asistente personal de Tony Stark y posteriorente se convierte en una figura clave en Stark Industries.",
         "type": "CHARACTER"
       }
   auth: inherit

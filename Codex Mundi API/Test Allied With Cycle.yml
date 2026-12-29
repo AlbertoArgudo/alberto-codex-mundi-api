@@ -1,0 +1,24 @@
+info:
+  name: Test Allied With Cycle
+  type: http
+  seq: 20
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/universes/{{universeId}}/entries/{{thirdEntryId}}/relations"
+  body:
+    type: json
+    data: |-
+      {
+        "targetEntryId": "{{entryId}}",
+        "relationType": "ALLIED_WITH",
+        "description": "War Machine es aliado de Iron Man."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

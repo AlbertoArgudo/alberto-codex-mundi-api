@@ -1,12 +1,16 @@
 package com.alberto.codexmundi.controller;
 
+import com.alberto.codexmundi.domain.UniverseRole;
 import com.alberto.codexmundi.dto.CreateEntryRequest;
 import com.alberto.codexmundi.dto.EntryResponse;
 import com.alberto.codexmundi.dto.UpdateEntryRequest;
 import com.alberto.codexmundi.service.EntryService;
+import com.alberto.codexmundi.service.UniverseMemberService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
@@ -17,15 +21,19 @@ import java.util.UUID;
 public class EntryController {
 
     private final EntryService entryService;
+    private final UniverseMemberService memberService;
 
-    public EntryController(EntryService entryService) {
+    public EntryController(EntryService entryService, UniverseMemberService memberService) {
         this.entryService = entryService;
+        this.memberService = memberService;
     }
 
     @PostMapping
     public ResponseEntity<EntryResponse> create(
             @PathVariable UUID universeId,
-            @Valid @RequestBody CreateEntryRequest request) {
+            @Valid @RequestBody CreateEntryRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
         EntryResponse created = entryService.create(universeId, request);
         URI location = URI.create("/api/v1/universes/" + universeId
                 + "/entries/" + created.id());
@@ -33,13 +41,19 @@ public class EntryController {
     }
 
     @GetMapping
-    public List<EntryResponse> findAll(@PathVariable UUID universeId) {
+    public List<EntryResponse> findAll(
+            @PathVariable UUID universeId,
+            @AuthenticationPrincipal Jwt jwt) {
+        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.READER);
         return entryService.findAll(universeId);
     }
 
     @GetMapping("/{entryId}")
-    public EntryResponse findById(@PathVariable UUID universeId,
-                                  @PathVariable UUID entryId) {
+    public EntryResponse findById(
+            @PathVariable UUID universeId,
+            @PathVariable UUID entryId,
+            @AuthenticationPrincipal Jwt jwt) {
+        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.READER);
         return entryService.findById(universeId, entryId);
     }
 
@@ -47,14 +61,19 @@ public class EntryController {
     public EntryResponse update(
             @PathVariable UUID universeId,
             @PathVariable UUID entryId,
-            @Valid @RequestBody UpdateEntryRequest request) {
+            @Valid @RequestBody UpdateEntryRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
         return entryService.update(universeId, entryId, request);
     }
 
     @DeleteMapping("/{entryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID universeId,
-                       @PathVariable UUID entryId) {
+    public void delete(
+            @PathVariable UUID universeId,
+            @PathVariable UUID entryId,
+            @AuthenticationPrincipal Jwt jwt) {
+        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
         entryService.delete(universeId, entryId);
     }
 }

@@ -1,0 +1,24 @@
+info:
+  name: Test PART_OF A to B
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/universes/{{universeId}}/entries/{{entryId}}/relations"
+  body:
+    type: json
+    data: |-
+      {
+        "targetEntryId": "{{targetEntryId}}",
+        "relationType": "PART_OF",
+        "description": "Iron Man forma parte de Pepper Potts."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
