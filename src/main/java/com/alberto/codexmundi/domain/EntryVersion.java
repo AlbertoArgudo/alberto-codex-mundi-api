@@ -24,6 +24,10 @@ public class EntryVersion {
     @JoinColumn(name = "entry_id", nullable = false)
     private Entry entry;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
     @Column(name = "version_number", nullable = false)
     private Integer versionNumber;
 
@@ -54,12 +58,25 @@ public class EntryVersion {
             EntryType type,
             String changeNote
     ) {
+        this(entry, versionNumber, title, content, type, changeNote, null);
+    }
+
+    public EntryVersion(
+            Entry entry,
+            Integer versionNumber,
+            String title,
+            String content,
+            EntryType type,
+            String changeNote,
+            User createdBy
+    ) {
         this.entry = entry;
         this.versionNumber = versionNumber;
         this.title = title;
         this.content = content;
         this.type = type;
         this.changeNote = changeNote;
+        this.createdBy = createdBy;
     }
 
     @PrePersist
@@ -75,6 +92,10 @@ public class EntryVersion {
 
     public Entry getEntry() {
         return entry;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
     }
 
     public Integer getVersionNumber() {

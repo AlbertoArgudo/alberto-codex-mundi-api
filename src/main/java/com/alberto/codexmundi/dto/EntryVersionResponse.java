@@ -13,6 +13,7 @@ public record EntryVersionResponse(
         String content,
         EntryType type,
         Instant createdAt,
-        String changeNote
+        String changeNote,
+        UUID createdById
 ) {
 }

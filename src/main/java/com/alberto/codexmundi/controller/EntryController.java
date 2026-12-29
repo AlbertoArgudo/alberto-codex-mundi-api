@@ -33,8 +33,9 @@ public class EntryController {
             @PathVariable UUID universeId,
             @Valid @RequestBody CreateEntryRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
-        EntryResponse created = entryService.create(universeId, request);
+        UUID userId = UUID.fromString(jwt.getSubject());
+        memberService.requireRole(universeId, userId, UniverseRole.EDITOR);
+        EntryResponse created = entryService.create(universeId, request, userId);
         URI location = URI.create("/api/v1/universes/" + universeId
                 + "/entries/" + created.id());
         return ResponseEntity.created(location).body(created);
@@ -63,8 +64,9 @@ public class EntryController {
             @PathVariable UUID entryId,
             @Valid @RequestBody UpdateEntryRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
-        return entryService.update(universeId, entryId, request);
+        UUID userId = UUID.fromString(jwt.getSubject());
+        memberService.requireRole(universeId, userId, UniverseRole.EDITOR);
+        return entryService.update(universeId, entryId, request, userId);
     }
 
     @DeleteMapping("/{entryId}")

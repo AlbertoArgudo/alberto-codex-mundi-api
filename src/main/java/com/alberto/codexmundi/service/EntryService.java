@@ -34,6 +34,11 @@ public class EntryService {
 
     @Transactional
     public EntryResponse create(UUID universeId, CreateEntryRequest request) {
+        return create(universeId, request, null);
+    }
+
+    @Transactional
+    public EntryResponse create(UUID universeId, CreateEntryRequest request, UUID authorUserId) {
         Universe universe = universeRepository.findById(universeId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -51,7 +56,8 @@ public class EntryService {
 
         entryVersionService.createInitialVersion(
                 savedEntry,
-                "Entry created"
+                "Entry created",
+                authorUserId
         );
 
         return toResponse(savedEntry);
@@ -89,6 +95,16 @@ public class EntryService {
             UUID entryId,
             UpdateEntryRequest request
     ) {
+        return update(universeId, entryId, request, null);
+    }
+
+    @Transactional
+    public EntryResponse update(
+            UUID universeId,
+            UUID entryId,
+            UpdateEntryRequest request,
+            UUID authorUserId
+    ) {
         Entry entry = entryRepository.findByIdAndUniverse_Id(entryId, universeId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
@@ -97,7 +113,8 @@ public class EntryService {
 
         entryVersionService.ensureInitialVersion(
                 entry,
-                "Initial version"
+                "Initial version",
+                authorUserId
         );
 
         entry.update(
@@ -110,7 +127,8 @@ public class EntryService {
 
         entryVersionService.saveVersionIfChanged(
                 updatedEntry,
-                "Entry updated"
+                "Entry updated",
+                authorUserId
         );
 
         return toResponse(updatedEntry);

@@ -58,7 +58,8 @@ public class EntryVersionController {
             @PathVariable int versionNumber,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        memberService.requireRole(universeId, UUID.fromString(jwt.getSubject()), UniverseRole.EDITOR);
-        return entryVersionService.restoreVersion(universeId, entryId, versionNumber);
+        UUID userId = UUID.fromString(jwt.getSubject());
+        memberService.requireRole(universeId, userId, UniverseRole.EDITOR);
+        return entryVersionService.restoreVersion(universeId, entryId, versionNumber, userId);
     }
 }
