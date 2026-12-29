@@ -109,6 +109,34 @@ class EntryVersionServiceTests {
     }
 
     @Test
+    void saveVersionIfChangedShouldRecordAuthorOnUpdate() {
+        Entry entry = mockEntry();
+        UUID authorId = UUID.randomUUID();
+        User author = mock(User.class);
+        when(author.getId()).thenReturn(authorId);
+
+        EntryVersion previousVersion = mock(EntryVersion.class);
+        lenient().when(previousVersion.getTitle()).thenReturn("Old title");
+        lenient().when(previousVersion.getContent()).thenReturn("Old content");
+        lenient().when(previousVersion.getType()).thenReturn(EntryType.values()[0]);
+        when(previousVersion.getVersionNumber()).thenReturn(1);
+
+        when(userRepository.findById(authorId)).thenReturn(Optional.of(author));
+        when(entryVersionRepository.findTopByEntry_IdOrderByVersionNumberDesc(entry.getId()))
+                .thenReturn(Optional.of(previousVersion));
+        when(entryVersionRepository.save(any(EntryVersion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        entryVersionService.saveVersionIfChanged(entry, "Updated entry", authorId);
+
+        ArgumentCaptor<EntryVersion> captor = ArgumentCaptor.forClass(EntryVersion.class);
+        verify(entryVersionRepository).save(captor.capture());
+
+        assertEquals(2, captor.getValue().getVersionNumber());
+        assertEquals(authorId, captor.getValue().getCreatedBy().getId());
+    }
+
+    @Test
     void saveVersionIfChangedShouldNotCreateVersionWhenNothingChanged() {
         Entry entry = mockEntry();
 
