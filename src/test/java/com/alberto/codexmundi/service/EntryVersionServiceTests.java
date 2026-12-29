@@ -3,7 +3,11 @@ package com.alberto.codexmundi.service;
 import com.alberto.codexmundi.domain.Entry;
 import com.alberto.codexmundi.domain.EntryType;
 import com.alberto.codexmundi.domain.EntryVersion;
+import com.alberto.codexmundi.domain.User;
+import com.alberto.codexmundi.dto.EntryVersionResponse;
+import com.alberto.codexmundi.repository.EntryRepository;
 import com.alberto.codexmundi.repository.EntryVersionRepository;
+import com.alberto.codexmundi.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -23,6 +27,12 @@ class EntryVersionServiceTests {
 
     @Mock
     private EntryVersionRepository entryVersionRepository;
+
+    @Mock
+    private EntryRepository entryRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private EntryVersionService entryVersionService;
@@ -44,6 +54,28 @@ class EntryVersionServiceTests {
         assertEquals(1, captor.getValue().getVersionNumber());
         assertEquals("Iron Man", captor.getValue().getTitle());
         assertEquals("Tony Stark", captor.getValue().getContent());
+    }
+
+    @Test
+    void createInitialVersionShouldRecordAuthor() {
+        Entry entry = mockEntry();
+        UUID authorId = UUID.randomUUID();
+        User author = mock(User.class);
+        when(author.getId()).thenReturn(authorId);
+
+        when(userRepository.findById(authorId)).thenReturn(Optional.of(author));
+        when(entryVersionRepository.save(any(EntryVersion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        entryVersionService.createInitialVersion(entry, "Initial version", authorId);
+
+        ArgumentCaptor<EntryVersion> captor =
+                ArgumentCaptor.forClass(EntryVersion.class);
+
+        verify(entryVersionRepository).save(captor.capture());
+
+        assertEquals(1, captor.getValue().getVersionNumber());
+        assertEquals(authorId, captor.getValue().getCreatedBy().getId());
     }
 
     @Test
@@ -136,6 +168,46 @@ class EntryVersionServiceTests {
         assertEquals("Original title", captor.getValue().getTitle());
         assertEquals("Original content", captor.getValue().getContent());
 
+        verify(entryVersionRepository, never()).delete(any(EntryVersion.class));
+    }
+
+    @Test
+    void restoreVersionWithAuthorShouldRecordCreatedById() {
+        UUID universeId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+        Entry entry = mockEntry();
+        User author = mock(User.class);
+        when(author.getId()).thenReturn(authorId);
+
+        EntryVersion versionOne = mock(EntryVersion.class);
+        EntryVersion versionThree = mock(EntryVersion.class);
+
+        when(versionOne.getTitle()).thenReturn("Original title");
+        when(versionOne.getContent()).thenReturn("Original content");
+        when(versionOne.getType()).thenReturn(EntryType.values()[0]);
+        when(versionThree.getVersionNumber()).thenReturn(3);
+
+        when(entryRepository.findByIdAndUniverse_Id(entry.getId(), universeId))
+                .thenReturn(Optional.of(entry));
+        when(userRepository.findById(authorId))
+                .thenReturn(Optional.of(author));
+        when(entryVersionRepository.findByEntry_IdAndVersionNumber(entry.getId(), 1))
+                .thenReturn(Optional.of(versionOne));
+        when(entryVersionRepository.findTopByEntry_IdOrderByVersionNumberDesc(entry.getId()))
+                .thenReturn(Optional.of(versionThree));
+        when(entryVersionRepository.save(any(EntryVersion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        EntryVersionResponse response = entryVersionService.restoreVersion(
+                universeId,
+                entry.getId(),
+                1,
+                authorId
+        );
+
+        assertEquals(4, response.versionNumber());
+        assertEquals(authorId, response.createdById());
+        verify(entryRepository).save(entry);
         verify(entryVersionRepository, never()).delete(any(EntryVersion.class));
     }
 
